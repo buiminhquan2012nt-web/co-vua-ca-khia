@@ -2,30 +2,177 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<title>Cờ Vua Cà Khịa</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cờ Vua Cà Khịa Pro</title>
 <style>
-  body { font-family: sans-serif; background: #1e1e2e; color: #fff; text-align: center; margin: 0; padding: 15px; }
-  #msg { background: #313244; border: 2px solid #f38ba8; border-radius: 10px; padding: 12px; max-width: 440px; margin: 10px auto; font-size: 16px; }
-  #bd { display: grid; grid-template-columns: repeat(8, 1fr); width: 90vw; max-width: 440px; aspect-ratio: 1; margin: auto; border: 4px solid #45475a; }
-  .sq { display: flex; justify-content: center; align-items: center; font-size: 36px; cursor: pointer; }
-  .l { background: #f5e0dc; } .d { background: #7f849c; } .sel { background: #a6e3a1 !important; }
-  .w { color: #fff; text-shadow: 0 2px 3px #000; } .b { color: #111; }
-  button { margin: 10px 4px; padding: 10px 14px; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; background: #89b4fa; }
+  * { box-sizing: border-box; user-select: none; }
+  body {
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    background: radial-gradient(circle at top, #2b2938, #16151d);
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    margin: 0;
+    padding: 12px;
+  }
+  h2 {
+    margin: 0 0 10px;
+    font-size: 24px;
+    letter-spacing: 1px;
+    background: linear-gradient(90deg, #ffd166, #ff6b6b);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  #msg-box {
+    background: rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    border-left: 5px solid #ff6b6b;
+    border-radius: 12px;
+    padding: 12px 16px;
+    width: 92vw;
+    max-width: 460px;
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+  }
+  #face { font-size: 34px; transition: transform 0.2s; }
+  #msg { font-size: 14.5px; line-height: 1.4; color: #f1f5f9; font-weight: 500; }
+  #bd {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    width: 92vw;
+    max-width: 460px;
+    aspect-ratio: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 15px 35px rgba(0,0,0,0.65), 0 0 0 6px #333142;
+  }
+  .sq {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    position: relative;
+    cursor: pointer;
+  }
+  .l { background: #ebecd0; }
+  .d { background: #739552; }
+  .sel { background: #f5f682 !important; }
+  .last { background: rgba(245, 246, 130, 0.55) !important; }
+  .dot::after {
+    content: '';
+    width: 30%;
+    height: 30%;
+    background: rgba(0, 0, 0, 0.22);
+    border-radius: 50%;
+    position: absolute;
+  }
+  .cap::after {
+    content: '';
+    width: 82%;
+    height: 82%;
+    border: 4px solid rgba(239, 68, 68, 0.7);
+    border-radius: 50%;
+    position: absolute;
+  }
+  .piece {
+    width: 82%;
+    height: 82%;
+    transition: transform 0.15s ease;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,0.45));
+    pointer-events: none;
+  }
+  .sq:hover .piece { transform: translateY(-2px) scale(1.04); }
+  .btns {
+    margin-top: 16px;
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 92vw;
+    max-width: 460px;
+  }
+  button {
+    flex: 1;
+    min-width: 120px;
+    padding: 11px 12px;
+    border: none;
+    border-radius: 10px;
+    font-weight: 700;
+    font-size: 13.5px;
+    cursor: pointer;
+    color: #fff;
+    box-shadow: 0 4px 0 rgba(0,0,0,0.35);
+    transition: all 0.15s;
+  }
+  button:active { transform: translateY(3px); box-shadow: none; }
+  .b-reset { background: #3b82f6; }
+  .b-bribe { background: #ec4899; }
+  .b-flip { background: #f97316; }
+  .shake { animation: shake 0.45s; }
+  @keyframes shake {
+    0%,100%{transform:translate(0,0) rotate(0)}
+    20%{transform:translate(-8px,4px) rotate(-2deg)}
+    40%{transform:translate(8px,-4px) rotate(2deg)}
+    60%{transform:translate(-6px,-2px) rotate(-1deg)}
+    80%{transform:translate(6px,2px) rotate(1deg)}
+  }
 </style>
 </head>
 <body>
-  <h2>♟️ CỜ VUA CÀ KHỊA 🤡</h2>
-  <div id="msg">😏 Chào gà mờ! Mời đi trước, chấp hẳn một mắt luôn đấy.</div>
+  <h2>♟️ CỜ VUA CÀ KHỊA PRO 🤡</h2>
+  <div id="msg-box">
+    <div id="face">😏</div>
+    <div id="msg">Chào gà mờ! Mời đi trước, chấp hẳn một mắt luôn đấy.</div>
+  </div>
   <div id="bd"></div>
-  <div>
-    <button onclick="init()">🔄 Chơi Lại</button>
-    <button style="background:#f38ba8" onclick="bribe()">💸 Đút Lót Trọng Tài</button>
-    <button style="background:#fab387" onclick="flip()">💢 Lật Bàn Nhẹ</button>
+  <div class="btns">
+    <button class="b-reset" onclick="init()">🔄 Chơi Lại</button>
+    <button class="b-bribe" onclick="bribe()">💸 Đút Lót Trọng Tài</button>
+    <button class="b-flip" onclick="flip()">💢 Lật Bàn Nhẹ</button>
   </div>
 <script>
-const P = {r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
-let bd, sel, turn, usedB, usedF, over;
-const say = t => document.getElementById('msg').textContent = t;
+const IMG = {
+  r:'https://wikimedia.org',
+  n:'https://wikimedia.org',
+  b:'https://wikimedia.org',
+  q:'https://wikimedia.org',
+  k:'https://wikimedia.org',
+  p:'https://wikimedia.org',
+  R:'https://wikimedia.org',
+  N:'https://wikimedia.org',
+  B:'https://wikimedia.org',
+  Q:'https://wikimedia.org',
+  K:'https://wikimedia.org',
+  P:'https://wikimedia.org'
+};
+const Q = {
+  wm: ["Đi nước này là tính toán cả rồi hay bấm nhầm đấy?", "Ôi giời, nước đi đi vào lòng đất!", "Nước này sách giáo khoa gọi là 'tự hủy'."],
+  wc: ["Á à! Dám ăn quân của trẫm à? Hết vui rồi nhé!", "Hên thôi, chẳng qua nãy giờ ta nhường.", "Quân đấy ta cài gián điệp vào rồi, ăn đi cho đau bụng!"],
+  bc: ["Xin nhẹ! Cảm ơn vì món quà không ai ép tặng nhé 😎", "Ơ kìa, để quên quân ở đây à? Thế thì ta hốt!", "Non và xanh lắm! Về luyện thêm 10 năm nữa đi."],
+  bm: ["Xem đây, nước đi của thiên tài 3000 Elo!", "Đỡ được nước này ta gọi bằng sư phụ.", "Chưa cần dùng tới 10% công lực đâu nha."]
+};
+let bd, sel, lastM, turn, usedB, usedF, over;
+const actx = new (window.AudioContext || window.webkitAudioContext)();
+function beep(f=320, d=0.07) {
+  try {
+    const o = actx.createOscillator(), g = actx.createGain();
+    o.frequency.value = f; g.gain.setValueAtTime(0.15, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d);
+    o.connect(g); g.connect(actx.destination); o.start(); o.stop(actx.currentTime + d);
+  } catch(e){}
+}
+const say = (f, t) => {
+  const el = document.getElementById('face'); el.textContent = f;
+  el.style.transform = 'scale(1.3)'; setTimeout(()=>el.style.transform='scale(1)', 200);
+  document.getElementById('msg').textContent = t;
+};
+const rnd = a => a[Math.floor(Math.random()*a.length)];
 const isW = p => p && p === p.toUpperCase(), isB = p => p && p === p.toLowerCase();
 
 function init() {
@@ -35,8 +182,8 @@ function init() {
     ['','','','','','','',''],['','','','','','','',''],
     ['P','P','P','P','P','P','P','P'],['R','N','B','Q','K','B','N','R']
   ];
-  sel = null; turn = 'w'; usedB = usedF = over = false;
-  say('😏 Ván mới! Lần này đừng có khóc nhè nữa nhé.'); draw();
+  sel = null; lastM = []; turn = 'w'; usedB = usedF = over = false;
+  say('😏', 'Ván mới! Lần này đừng có khóc nhè nữa nhé.'); draw();
 }
 
 function canMove(r1, c1, r2, c2) {
@@ -62,59 +209,64 @@ function clickSq(r, c) {
   if (over || turn !== 'w') return;
   if (sel && canMove(sel[0], sel[1], r, c)) {
     move(sel[0], sel[1], r, c); sel = null; draw();
-    if (!over) { turn = 'b'; setTimeout(bot, 400); }
+    if (!over) { turn = 'b'; setTimeout(bot, 450); }
     return;
   }
-  sel = isW(bd[r][c]) ? [r, c] : null; draw();
+  sel = isW(bd[r][c]) ? [r, c] : null;
+  if (sel) beep(480, 0.04);
+  draw();
 }
 
 function move(r1, c1, r2, c2) {
   const cap = bd[r2][c2]; let p = bd[r1][c1];
   if (p === 'P' && r2 === 0) p = 'Q';
   if (p === 'p' && r2 === 7) p = 'q';
-  bd[r2][c2] = p; bd[r1][c1] = '';
-  if (cap === 'k') { over = true; return say('😭 Ăn gian! Chơi lại đi, nãy bàn phím bị kẹt!'); }
-  if (cap === 'K') { over = true; return say('🤣 GÀÀÀÀ! Vua bay màu rồi nhé, về tập thêm đi!'); }
-  say(turn === 'w' ? (cap ? '😡 Á à! Dám ăn quân của trẫm à?' : '🥱 Nước đi đi vào lòng đất!')
-                   : (cap ? '😎 Xin nhẹ! Cảm ơn món quà nhé!' : '😏 Xem nước đi của thiên tài 3000 Elo đây!'));
+  bd[r2][c2] = p; bd[r1][c1] = ''; lastM = [`${r1},${c1}`, `${r2},${c2}`];
+  beep(cap ? 180 : 280, cap ? 0.14 : 0.07);
+  if (cap === 'k') { over = true; return say('😭', 'Ăn gian! Chơi lại đi, nãy bàn phím bị kẹt!'); }
+  if (cap === 'K') { over = true; return say('🤣', 'GÀÀÀÀ! Vua bay màu rồi nhé, về tập thêm đi!'); }
+  say(turn === 'w' ? (cap ? '😡' : '🥱') : (cap ? '😎' : '😏'),
+      rnd(turn === 'w' ? (cap ? Q.wc : Q.wm) : (cap ? Q.bc : Q.bm)));
 }
 
 function bot() {
   if (over) return;
-  const ms = [];
+  const val = {p:10, n:30, b:30, r:50, q:90, k:900}, ms = [];
   for (let r1=0; r1<8; r1++) for (let c1=0; c1<8; c1++) if (isB(bd[r1][c1]))
     for (let r2=0; r2<8; r2++) for (let c2=0; c2<8; c2++) if (canMove(r1, c1, r2, c2))
-      ms.push({r1, c1, r2, c2, s: Math.random() + (bd[r2][c2] ? 10 : 0)});
-  if (!ms.length) { over = true; return say('🤯 Hết nước đi! Hòa nhé!'); }
+      ms.push({r1, c1, r2, c2, s: Math.random()*5 + (bd[r2][c2] ? val[bd[r2][c2].toLowerCase()]*2 : 0)});
+  if (!ms.length) { over = true; return say('🤯', 'Hết nước đi! Hòa nhé, không tính!'); }
   ms.sort((a, b) => b.s - a.s);
   move(ms[0].r1, ms[0].c1, ms[0].r2, ms[0].c2); turn = 'w'; draw();
 }
 
 function bribe() {
-  if (usedB || over) return say('🤨 Hết tiền đút lót rồi bạn ơi!');
-  for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (bd[r][c] === 'p') {
-    bd[r][c] = 'P'; usedB = true; draw();
-    return say('🤬 Ê! Trọng tài nhận phong bì à?! Tốt của ta phản bội rồi!');
-  }
+  if (usedB || over) return say('🤨', 'Hết tiền đút lót rồi bạn ơi, chơi đẹp đê!');
+  const ps = [];
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (bd[r][c] === 'p') ps.push([r, c]);
+  if (!ps.length) return say('🤷', 'Ta làm gì còn con Tốt nào để mà mua chuộc!');
+  const [r, c] = rnd(ps); bd[r][c] = 'P'; usedB = true; beep(650, 0.2); draw();
+  say('🤬', 'Ê! Trọng tài nhận phong bì à?! Tốt của ta phản bội rồi!');
 }
 
 function flip() {
-  if (usedF || over) return say('😒 Lật một lần thôi, gãy bàn bây giờ!');
+  if (usedF || over) return say('😒', 'Lật một lần thôi, gãy bàn bây giờ!');
+  const el = document.getElementById('bd'); el.classList.add('shake');
+  setTimeout(()=>el.classList.remove('shake'), 450);
   const m = bd.slice(2, 6).flat().sort(() => Math.random() - 0.5);
   for (let r=2; r<6; r++) for (let c=0; c<8; c++) bd[r][c] = m.pop();
-  usedF = true; draw(); say('😵‍💫 Á đù! Động đất à?! Quân cờ bay tứ tung hết rồi!');
+  usedF = true; beep(120, 0.3); draw(); say('😵‍💫', 'Á đù! Động đất à?! Quân cờ bay tứ tung hết rồi!');
 }
 
 function draw() {
   const el = document.getElementById('bd'); el.innerHTML = '';
-  for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
-    const d = document.createElement('div');
-    d.className = 'sq ' + ((r+c)%2 ? 'd' : 'l') + (sel && sel[0]===r && sel[1]===c ? ' sel' : '');
-    if (bd[r][c]) d.innerHTML = `<span class="${isW(bd[r][c])?'w':'b'}">${P[bd[r][c]]}</span>`;
-    d.onclick = () => clickSq(r, c); el.appendChild(d);
-  }
+for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
+const d = document.createElement('div');
+const isSel = sel && sel[0]===r && sel[1]===c;
+const ok = sel && canMove(sel[0], sel[1], r, c);
+d.className = sq ${(r+c)%2?'d':'l'}${isSel?' sel':''}${lastM.includes(${r},${c})?' last':''}${ok?(bd[r][c]?' cap':' dot'):''};
+if (bd[r][c]) d.innerHTML = <img class="piece" src="${IMG[bd[r][c]]}">;
+d.onclick = () => clickSq(r, c); el.appendChild(d);
+}
 }
 init();
-</script>
-</body>
-</html>
