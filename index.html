@@ -5,402 +5,146 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cờ Vua Cà Khịa</title>
 <style>
-  body {
-    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-    background: #1e1e2e;
-    color: #fff;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin: 0;
-    padding: 15px;
-    user-select: none;
-  }
-  h1 { margin: 5px 0; color: #f9e2af; text-shadow: 2px 2px #000; }
-  #commentary-box {
-    background: #313244;
-    border: 2px solid #f38ba8;
-    border-radius: 12px;
-    padding: 12px 20px;
-    margin: 10px 0;
-    width: 90%;
-    max-width: 480px;
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
-  }
-  #bot-face { font-size: 40px; transition: transform 0.2s; }
-  #commentary-text { font-size: 15px; line-height: 1.4; color: #cdd6f4; }
-  #board {
-    display: grid;
-    grid-template-columns: repeat(8, 1fr);
-    width: 90vw;
-    max-width: 480px;
-    aspect-ratio: 1 / 1;
-    border: 5px solid #45475a;
-    border-radius: 8px;
-    overflow: hidden;
-    box-shadow: 0 10px 25px rgba(0,0,0,0.5);
-  }
-  .square {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-size: clamp(28px, 7vw, 44px);
-    cursor: pointer;
-    position: relative;
-  }
-  .light { background: #f5e0dc; color: #11111b; }
-  .dark { background: #7f849c; color: #11111b; }
-  .selected { background: #a6e3a1 !important; }
-  .valid-move::after {
-    content: '';
-    width: 28%;
-    height: 28%;
-    background: rgba(243, 139, 168, 0.75);
-    border-radius: 50%;
-    position: absolute;
-  }
-  .white-piece { color: #ffffff; text-shadow: 0 2px 4px rgba(0,0,0,0.8); }
-  .black-piece { color: #181825; text-shadow: 0 1px 2px rgba(255,255,255,0.4); }
-  .controls {
-    margin-top: 15px;
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-  button {
-    background: #89b4fa;
-    color: #11111b;
-    border: none;
-    padding: 10px 16px;
-    border-radius: 8px;
-    font-weight: bold;
-    cursor: pointer;
-    font-size: 14px;
-    transition: 0.2s;
-  }
-  button:hover { transform: scale(1.05); filter: brightness(1.1); }
-  .btn-cheat { background: #f38ba8; }
-  .btn-chaos { background: #fab387; }
-  .shake { animation: shake 0.4s; }
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-8px); }
-    75% { transform: translateX(8px); }
-  }
+  body { font-family: system-ui, sans-serif; background: #1e1e2e; color: #fff; display: flex; flex-direction: column; align-items: center; margin: 0; padding: 15px; user-select: none; }
+  h1 { margin: 5px 0; color: #f9e2af; }
+  #box { background: #313244; border: 2px solid #f38ba8; border-radius: 12px; padding: 12px 18px; margin: 10px 0; width: 90%; max-width: 460px; display: flex; align-items: center; gap: 12px; }
+  #face { font-size: 38px; }
+  #msg { font-size: 15px; color: #cdd6f4; }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); width: 90vw; max-width: 460px; aspect-ratio: 1/1; border: 5px solid #45475a; border-radius: 8px; overflow: hidden; }
+  .sq { display: flex; justify-content: center; align-items: center; font-size: clamp(28px, 7vw, 42px); cursor: pointer; position: relative; }
+  .l { background: #f5e0dc; }
+  .d { background: #7f849c; }
+  .sel { background: #a6e3a1 !important; }
+  .dot::after { content: ''; width: 28%; height: 28%; background: rgba(243,139,168,0.8); border-radius: 50%; position: absolute; }
+  .w { color: #fff; text-shadow: 0 2px 4px #000; }
+  .b { color: #11111b; text-shadow: 0 1px 2px rgba(255,255,255,0.4); }
+  .btns { margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  button { background: #89b4fa; color: #111; border: none; padding: 10px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
+  button:hover { opacity: 0.9; }
 </style>
 </head>
 <body>
-
   <h1>♟️ CỜ VUA CÀ KHỊA 🤡</h1>
-
-  <div id="commentary-box">
-    <div id="bot-face">😏</div>
-    <div id="commentary-text">Chào gà mờ! Mời đi trước, chấp hẳn một mắt luôn đấy.</div>
-  </div>
-
+  <div id="box"><div id="face">😏</div><div id="msg">Chào gà mờ! Mời đi trước, chấp hẳn một mắt luôn đấy.</div></div>
   <div id="board"></div>
-
-  <div class="controls">
-    <button onclick="resetGame()">🔄 Chơi Lại</button>
-    <button class="btn-cheat" onclick="bribeRef()">💸 Đút Lót Trọng Tài (1 lần)</button>
-    <button class="btn-chaos" onclick="flipTable()">💢 Lật Bàn Nhẹ (1 lần)</button>
+  <div class="btns">
+    <button onclick="init()">🔄 Chơi Lại</button>
+    <button style="background:#f38ba8" onclick="bribe()">💸 Đút Lót Trọng Tài</button>
+    <button style="background:#fab387" onclick="flip()">💢 Lật Bàn Nhẹ</button>
   </div>
-
 <script>
-  const PIECES = {
-    r: '♜', n: '♞', b: '♝', q: '♛', k: '♚', p: '♟',
-    R: '♖', N: '♘', B: '♗', Q: '♕', K: '♔', P: '♙'
-  };
+const P = {r:'♜',n:'♞',b:'♝',q:'♛',k:'♚',p:'♟',R:'♖',N:'♘',B:'♗',Q:'♕',K:'♔',P:'♙'};
+const Q = {
+  wm: ["Đi nước này là tính toán cả rồi hay bấm nhầm đấy?", "Ôi giời, nước đi đi vào lòng đất!", "Nước này sách giáo khoa gọi là 'tự hủy'."],
+  wc: ["Á à! Dám ăn quân của trẫm à? Hết vui rồi nhé!", "Hên thôi, chẳng qua nãy giờ ta nhường."],
+  bc: ["Xin nhẹ! Cảm ơn vì món quà không ai ép tặng nhé 😎", "Non và xanh lắm! Về luyện thêm 10 năm nữa đi."],
+  bm: ["Xem đây, nước đi của thiên tài 3000 Elo!", "Đỡ được nước này ta gọi bằng sư phụ."]
+};
+let bd, sel, moves, turn, usedB, usedF, over;
+const say = (f, t) => { document.getElementById('face').textContent = f; document.getElementById('msg').textContent = t; };
+const rnd = a => a[Math.floor(Math.random() * a.length)];
+const isW = p => p && p === p.toUpperCase();
+const isB = p => p && p === p.toLowerCase();
 
-  const QUOTES = {
-    playerMove: [
-      "Đi nước này là tính toán cả rồi hay bấm nhầm đấy?",
-      "Ôi giời, nước đi đi vào lòng đất!",
-      "Tưởng thế nào, hóa ra cũng bình thường thôi.",
-      "Nước này sách giáo khoa gọi là 'tự hủy'."
-    ],
-    playerCapture: [
-      "Á à! Dám ăn quân của trẫm à? Hết vui rồi nhé!",
-      "Hên thôi, chẳng qua nãy giờ ta nhường.",
-      "Quân đấy là gián điệp ta cài vào đấy, ăn đi cho đau bụng!"
-    ],
-    botCapture: [
-      "Xin nhẹ! Cảm ơn vì món quà không ai ép tặng nhé 😎",
-      "Ơ kìa, để quên quân ở đây à? Thế thì ta hốt!",
-      "Non và xanh lắm! Về luyện thêm 10 năm nữa đi."
-    ],
-    botMove: [
-      "Xem đây, nước đi của thiên tài 3000 Elo!",
-      "Đỡ được nước này ta gọi bằng sư phụ.",
-      "Nhẹ nhàng tình cảm, chưa cần dùng tới 10% công lực."
-    ]
-  };
+function init() {
+  bd = [
+    ['r','n','b','q','k','b','n','r'],
+    ['p','p','p','p','p','p','p','p'],
+    ['','','','','','','',''],['','','','','','','',''],
+    ['','','','','','','',''],['','','','','','','',''],
+    ['P','P','P','P','P','P','P','P'],
+    ['R','N','B','Q','K','B','N','R']
+  ];
+  sel = null; moves = []; turn = 'w'; usedB = false; usedF = false; over = false;
+  say('😏', 'Ván mới! Lần này đừng có khóc nhè nữa nhé.');
+  draw();
+}
 
-  let board = [];
-  let selected = null;
-  let validMoves = [];
-  let turn = 'w';
-  let usedBribe = false;
-  let usedFlip = false;
-  let gameOver = false;
+function getMoves(r, c) {
+  const p = bd[r][c]; if (!p) return [];
+  const res = [], w = isW(p), t = p.toLowerCase();
+  const ok = (x, y) => x >= 0 && x < 8 && y >= 0 && y < 8;
+  const ene = (x, y) => bd[x][y] && (w ? isB(bd[x][y]) : isW(bd[x][y]));
+  const slide = dirs => dirs.forEach(([dx, dy]) => {
+    let x = r + dx, y = c + dy;
+    while (ok(x, y)) { if (!bd[x][y]) res.push([x, y]); else { if (ene(x, y)) res.push([x, y]); break; } x += dx; y += dy; }
+  });
+  if (t === 'p') {
+    const d = w ? -1 : 1, sr = w ? 6 : 1;
+    if (ok(r + d, c) && !bd[r + d][c]) { res.push([r + d, c]); if (r === sr && !bd[r + 2*d][c]) res.push([r + 2*d, c]); }
+    [-1, 1].forEach(dy => { if (ok(r + d, c + dy) && ene(r + d, c + dy)) res.push([r + d, c + dy]); });
+  } else if (t === 'r') slide([[1,0],[-1,0],[0,1],[0,-1]]);
+  else if (t === 'b') slide([[1,1],[1,-1],[-1,1],[-1,-1]]);
+  else if (t === 'q') slide([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
+  else if (t === 'n') [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]].forEach(([dx, dy]) => { if (ok(r+dx, c+dy) && (!bd[r+dx][c+dy] || ene(r+dx, c+dy))) res.push([r+dx, c+dy]); });
+  else if (t === 'k') for (let dx=-1; dx<=1; dx++) for (let dy=-1; dy<=1; dy++) if ((dx||dy) && ok(r+dx, c+dy) && (!bd[r+dx][c+dy] || ene(r+dx, c+dy))) res.push([r+dx, c+dy]);
+  return res;
+}
 
-  function say(face, text) {
-    const f = document.getElementById('bot-face');
-    f.textContent = face;
-    f.style.transform = 'scale(1.3)';
-    setTimeout(() => f.style.transform = 'scale(1)', 200);
-    document.getElementById('commentary-text').textContent = text;
+function clickSq(r, c) {
+  if (over || turn !== 'w') return;
+  if (sel && moves.some(([mr, mc]) => mr === r && mc === c)) {
+    move(sel[0], sel[1], r, c); sel = null; moves = []; draw();
+    if (!over) { turn = 'b'; setTimeout(bot, 500); }
+    return;
   }
+  if (isW(bd[r][c])) { sel = [r, c]; moves = getMoves(r, c); } else { sel = null; moves = []; }
+  draw();
+}
 
-  function randomQuote(arr) {
-    return arr[Math.floor(Math.random() * arr.length)];
+function move(fr, fc, tr, tc) {
+  const cap = bd[tr][tc]; let p = bd[fr][fc];
+  if (p === 'P' && tr === 0) p = 'Q';
+  if (p === 'p' && tr === 7) p = 'q';
+  bd[tr][tc] = p; bd[fr][fc] = '';
+  if (cap === 'k') { over = true; say('😭', 'Ăn gian! Chơi lại đi, nãy bàn phím bị kẹt!'); return; }
+  if (cap === 'K') { over = true; say('🤣', 'GÀÀÀÀ! Vua bay màu rồi nhé, về tập thêm đi!'); return; }
+  say(turn === 'w' ? (cap ? '😡' : '🥱') : (cap ? '😎' : '😏'), rnd(turn === 'w' ? (cap ? Q.wc : Q.wm) : (cap ? Q.bc : Q.bm)));
+}
+
+function bot() {
+  if (over) return;
+  const val = {p:10, n:30, b:30, r:50, q:90, k:900}, all = [];
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (isB(bd[r][c]))
+    getMoves(r, c).forEach(([tr, tc]) => all.push({fr:r, fc:c, tr, tc, s: Math.random()*5 + (bd[tr][tc] ? val[bd[tr][tc].toLowerCase()]*2 : 0)}));
+  if (!all.length) { over = true; say('🤯', 'Hết nước đi rồi! Hòa nhé!'); return; }
+  all.sort((a, b) => b.s - a.s);
+  move(all[0].fr, all[0].fc, all[0].tr, all[0].tc);
+  turn = 'w'; draw();
+}
+
+function bribe() {
+  if (usedB || over) return say('🤨', 'Hết tiền đút lót rồi bạn ơi!');
+  const ps = [];
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (bd[r][c] === 'p') ps.push([r, c]);
+  if (!ps.length) return say('🤷', 'Ta làm gì còn con Tốt nào để mua chuộc!');
+  const [r, c] = rnd(ps); bd[r][c] = 'P'; usedB = true;
+  say('🤬', 'Ê! Trọng tài nhận phong bì à?! Sao Tốt của ta phản bội thế này?!'); draw();
+}
+
+function flip() {
+  if (usedF || over) return say('😒', 'Lật một lần thôi, gãy bàn bây giờ!');
+  const mid = [];
+  for (let r=2; r<=5; r++) for (let c=0; c<8; c++) mid.push(bd[r][c]);
+  mid.sort(() => Math.random() - 0.5);
+  let i = 0;
+  for (let r=2; r<=5; r++) for (let c=0; c<8; c++) bd[r][c] = mid[i++];
+  usedF = true; say('😵‍💫', 'Á đù! Động đất à?! Quân cờ bay tứ tung hết rồi!'); draw();
+}
+
+function draw() {
+  const el = document.getElementById('board'); el.innerHTML = '';
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
+    const sq = document.createElement('div');
+    sq.className = 'sq ' + ((r+c)%2===0 ? 'l' : 'd');
+    if (sel && sel[0]===r && sel[1]===c) sq.classList.add('sel');
+    if (moves.some(([mr, mc]) => mr===r && mc===c)) sq.classList.add('dot');
+    if (bd[r][c]) sq.innerHTML = `<span class="${isW(bd[r][c])?'w':'b'}">${P[bd[r][c]]}</span>`;
+    sq.onclick = () => clickSq(r, c);
+    el.appendChild(sq);
   }
-
-  function resetGame() {
-    board = [
-      ['r','n','b','q','k','b','n','r'],
-      ['p','p','p','p','p','p','p','p'],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['','','','','','','',''],
-      ['P','P','P','P','P','P','P','P'],
-      ['R','N','B','Q','K','B','N','R']
-    ];
-    selected = null;
-    validMoves = [];
-    turn = 'w';
-    usedBribe = false;
-    usedFlip = false;
-    gameOver = false;
-    say('😏', 'Ván mới! Lần này đừng có khóc nhè nữa nhé.');
-    render();
-  }
-
-  function isWhite(p) { return p && p === p.toUpperCase(); }
-  function isBlack(p) { return p && p === p.toLowerCase(); }
-
-  function getMoves(r, c, b = board) {
-    const p = b[r][c];
-    if (!p) return [];
-    const moves = [];
-    const white = isWhite(p);
-    const enemy = (tr, tc) => b[tr][tc] && (white ? isBlack(b[tr][tc]) : isWhite(b[tr][tc]));
-    const empty = (tr, tc) => !b[tr][tc];
-    const inBounds = (tr, tc) => tr >= 0 && tr < 8 && tc >= 0 && tc < 8;
-
-    const addSlide = (dirs) => {
-      for (let [dr, dc] of dirs) {
-        let tr = r + dr, tc = c + dc;
-        while (inBounds(tr, tc)) {
-          if (empty(tr, tc)) moves.push([tr, tc]);
-          else {
-            if (enemy(tr, tc)) moves.push([tr, tc]);
-            break;
-          }
-          tr += dr; tc += dc;
-        }
-      }
-    };
-
-    const type = p.toLowerCase();
-    if (type === 'p') {
-      const dir = white ? -1 : 1;
-      const startRow = white ? 6 : 1;
-      if (inBounds(r + dir, c) && empty(r + dir, c)) {
-        moves.push([r + dir, c]);
-        if (r === startRow && empty(r + 2 * dir, c)) moves.push([r + 2 * dir, c]);
-      }
-      for (let dc of [-1, 1]) {
-        if (inBounds(r + dir, c + dc) && enemy(r + dir, c + dc)) {
-          moves.push([r + dir, c + dc]);
-        }
-      }
-    } else if (type === 'r') {
-      addSlide([[1,0],[-1,0],[0,1],[0,-1]]);
-    } else if (type === 'b') {
-      addSlide([[1,1],[1,-1],[-1,1],[-1,-1]]);
-    } else if (type === 'q') {
-      addSlide([[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]);
-    } else if (type === 'n') {
-      for (let [dr, dc] of [[2,1],[2,-1],[-2,1],[-2,-1],[1,2],[1,-2],[-1,2],[-1,-2]]) {
-        let tr = r + dr, tc = c + dc;
-        if (inBounds(tr, tc) && (empty(tr, tc) || enemy(tr, tc))) moves.push([tr, tc]);
-      }
-    } else if (type === 'k') {
-      for (let dr = -1; dr <= 1; dr++) {
-        for (let dc = -1; dc <= 1; dc++) {
-          if (dr === 0 && dc === 0) continue;
-          let tr = r + dr, tc = c + dc;
-          if (inBounds(tr, tc) && (empty(tr, tc) || enemy(tr, tc))) moves.push([tr, tc]);
-        }
-      }
-    }
-    return moves;
-  }
-
-  function handleSquareClick(r, c) {
-    if (gameOver || turn !== 'w') return;
-    const p = board[r][c];
-
-    if (selected) {
-      const isMove = validMoves.some(([mr, mc]) => mr === r && mc === c);
-      if (isMove) {
-        makeMove(selected[0], selected[1], r, c);
-        selected = null;
-        validMoves = [];
-        render();
-        if (!gameOver) {
-          turn = 'b';
-          setTimeout(botTurn, 650);
-        }
-        return;
-      }
-    }
-
-    if (isWhite(p)) {
-      selected = [r, c];
-      validMoves = getMoves(r, c);
-    } else {
-      selected = null;
-      validMoves = [];
-    }
-    render();
-  }
-
-  function makeMove(fr, fc, tr, tc) {
-    const target = board[tr][tc];
-    let piece = board[fr][fc];
-
-    if (piece === 'P' && tr === 0) {
-      piece = 'Q';
-      say('😱', 'Ối giời! Tốt ghẻ hóa Phượng Hoàng thành Hậu rồi!');
-    } else if (piece === 'p' && tr === 7) {
-      piece = 'q';
-    }
-
-    board[tr][tc] = piece;
-    board[fr][fc] = '';
-
-    if (target === 'k') {
-      gameOver = true;
-      say('😭', 'Ăn gian! Chơi lại đi, nãy bàn phím bị kẹt!');
-      return;
-    }
-    if (target === 'K') {
-      gameOver = true;
-      say('🤣', 'GÀÀÀÀ! Vua bay màu rồi nhé, về tập thêm đi!');
-      return;
-    }
-
-    if (turn === 'w') {
-      if (target) say('😡', randomQuote(QUOTES.playerCapture));
-      else if (piece !== 'Q' || fr !== 1) say('🥱', randomQuote(QUOTES.playerMove));
-    } else {
-      if (target) say('😎', randomQuote(QUOTES.botCapture));
-      else say('😏', randomQuote(QUOTES.botMove));
-    }
-  }
-
-  function botTurn() {
-    if (gameOver) return;
-    let allMoves = [];
-    const values = { p: 10, n: 30, b: 30, r: 50, q: 90, k: 900 };
-
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        if (isBlack(board[r][c])) {
-          const moves = getMoves(r, c);
-          for (let [tr, tc] of moves) {
-            const target = board[tr][tc];
-            let score = Math.random() * 5;
-            if (target) score += (values[target.toLowerCase()] || 10) * 2;
-            allMoves.push({ fr: r, fc: c, tr, tc, score });
-          }
-        }
-      }
-    }
-
-    if (allMoves.length === 0) {
-      gameOver = true;
-      say('🤯', 'Hết nước đi rồi! Hòa nhé, không tính!');
-      return;
-    }
-
-    allMoves.sort((a, b) => b.score - a.score);
-    const chosen = allMoves[0];
-    makeMove(chosen.fr, chosen.fc, chosen.tr, chosen.tc);
-    turn = 'w';
-    render();
-  }
-
-  function bribeRef() {
-    if (usedBribe || gameOver) {
-      say('🤨', 'Hết tiền đút lót rồi bạn ơi, chơi đẹp đê!');
-      return;
-    }
-    let pawns = [];
-    for (let r = 0; r < 8; r++) {
-      for (let c = 0; c < 8; c++) {
-        if (board[r][c] === 'p') pawns.push([r, c]);
-      }
-    }
-    if (pawns.length === 0) {
-      say('🤷', 'Ta làm gì còn con Tốt nào để mà mua chuộc!');
-      return;
 }
-const [pr, pc] = pawns[Math.floor(Math.random() * pawns.length)];
-board[pr][pc] = 'P';
-usedBribe = true;
-say('🤬', 'Ê! Trọng tài nhận phong bì à?! Sao Tốt của ta phản bội thế này?!');
-render();
-}
-function flipTable() {
-if (usedFlip || gameOver) {
-say('😒', 'Lật một lần thôi, gãy bàn bây giờ!');
-return;
-}
-const boardEl = document.getElementById('board');
-boardEl.classList.add('shake');
-setTimeout(() => boardEl.classList.remove('shake'), 400);
-let middle = [];
-for (let r = 2; r <= 5; r++) {
-for (let c = 0; c < 8; c++) middle.push(board[r][c]);
-}
-middle.sort(() => Math.random() - 0.5);
-let idx = 0;
-for (let r = 2; r <= 5; r++) {
-for (let c = 0; c < 8; c++) board[r][c] = middle[idx++];
-}
-usedFlip = true;
-say('😵‍💫', 'Á đù! Động đất à?! Quân cờ bay tứ tung hết rồi!');
-render();
-}
-function render() {
-const boardEl = document.getElementById('board');
-boardEl.innerHTML = '';
-for (let r = 0; r < 8; r++) {
-for (let c = 0; c < 8; c++) {
-const sq = document.createElement('div');
-sq.className = 'square ' + ((r + c) % 2 === 0 ? 'light' : 'dark');
-if (selected && selected[0] === r && selected[1] === c) sq.classList.add('selected');
-if (validMoves.some(([mr, mc]) => mr === r && mc === c)) sq.classList.add('valid-move');
-const p = board[r][c];
-if (p) {
-const span = document.createElement('span');
-span.textContent = PIECES[p];
-span.className = isWhite(p) ? 'white-piece' : 'black-piece';
-sq.appendChild(span);
-}
-sq.onclick = () => handleSquareClick(r, c);
-boardEl.appendChild(sq);
-}
-}
-}
-resetGame();
-
-
+init();
+</script>
+</body>
+</html>
