@@ -17,6 +17,7 @@
   .d { background: #739552; }
   .sel { background: #f5f682 !important; }
   .last { background: rgba(245, 246, 130, 0.55) !important; }
+  .check { background: radial-gradient(circle, #ff4d4d 20%, #b91c1c 100%) !important; }
   .dot::after { content: ''; width: 28%; height: 28%; background: rgba(0,0,0,0.22); border-radius: 50%; position: absolute; }
   .cap::after { content: ''; width: 84%; height: 84%; border: 4px solid rgba(239,68,68,0.75); border-radius: 50%; position: absolute; }
   .sq svg { width: 82%; height: 82%; filter: drop-shadow(0 3px 2px rgba(0,0,0,0.45)); pointer-events: none; }
@@ -61,26 +62,54 @@ function init() {
     ['P','P','P','P','P','P','P','P'],['R','N','B','Q','K','B','N','R']
   ];
   sel = null; lastM = []; turn = 'w'; usedB = usedF = over = false;
-  say('😏', 'Ván mới! Lần này đừng có khóc nhè nữa nhé.'); draw();
+  say('😏', 'Ván mới! Lần này đừng có bỏ Vua cho ta xơi nữa nhé.'); draw();
 }
 
-function canMove(r1, c1, r2, c2) {
-  const p = bd[r1][c1], t = bd[r2][c2], dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
+function rawMove(b, r1, c1, r2, c2) {
+  const p = b[r1][c1], t = b[r2][c2], dr = r2 - r1, dc = c2 - c1, adr = Math.abs(dr), adc = Math.abs(dc);
   if (!p || (r1 === r2 && c1 === c2) || (isW(p) && isW(t)) || (isB(p) && isB(t))) return false;
   const clear = () => {
     const sr = Math.sign(dr), sc = Math.sign(dc);
-    for (let r = r1 + sr, c = c1 + sc; r !== r2 || c !== c2; r += sr, c += sc) if (bd[r][c]) return false;
+    for (let r = r1 + sr, c = c1 + sc; r !== r2 || c !== c2; r += sr, c += sc) if (b[r][c]) return false;
     return true;
   };
   switch (p.toLowerCase()) {
     case 'p': const d = isW(p) ? -1 : 1, s = isW(p) ? 6 : 1;
-      return (!dc && !t && (dr === d || (r1 === s && dr === 2*d && !bd[r1+d][c1]))) || (adc === 1 && dr === d && t);
+      return (!dc && !t && (dr === d || (r1 === s && dr === 2*d && !b[r1+d][c1]))) || (adc === 1 && dr === d && t);
     case 'r': return (!dr || !dc) && clear();
     case 'b': return adr === adc && clear();
     case 'q': return (!dr || !dc || adr === adc) && clear();
     case 'n': return (adr === 2 && adc === 1) || (adr === 1 && adc === 2);
     case 'k': return adr <= 1 && adc <= 1;
   }
+}
+
+function findKing(b, white) {
+  const k = white ? 'K' : 'k';
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++) if (b[r][c] === k) return [r, c];
+  return null;
+}
+
+function inCheck(b, white) {
+  const kp = findKing(b, white);
+  if (!kp) return true;
+  for (let r=0; r<8; r++) for (let c=0; c<8; c++)
+    if (b[r][c] && (white ? isB(b[r][c]) : isW(b[r][c])) && rawMove(b, r, c, kp[0], kp[1])) return true;
+  return false;
+}
+
+function canMove(r1, c1, r2, c2) {
+  if (!rawMove(bd, r1, c1, r2, c2)) return false;
+  const tmp = bd.map(row => [...row]);
+  tmp[r2][c2] = tmp[r1][c1]; tmp[r1][c1] = '';
+  return !inCheck(tmp, isW(bd[r1][c1]));
+}
+
+function hasAnyMove(white) {
+  for (let r1=0; r1<8; r1++) for (let c1=0; c1<8; c1++)
+    if (bd[r1][c1] && (white ? isW(bd[r1][c1]) : isB(bd[r1][c1])))
+      for (let r2=0; r2<8; r2++) for (let c2=0; c2<8; c2++) if (canMove(r1, c1, r2, c2)) return true;
+  return false;
 }
 
 function clickSq(r, c) {
@@ -98,8 +127,13 @@ function move(r1, c1, r2, c2) {
   if (p === 'P' && r2 === 0) p = 'Q';
   if (p === 'p' && r2 === 7) p = 'q';
   bd[r2][c2] = p; bd[r1][c1] = ''; lastM = [`${r1},${c1}`, `${r2},${c2}`];
-  if (cap === 'k') { over = true; return say('😭', 'Ăn gian! Chơi lại đi, nãy bàn phím bị kẹt!'); }
-  if (cap === 'K') { over = true; return say('🤣', 'GÀÀÀÀ! Vua bay màu rồi nhé, về tập thêm đi!'); }
+  const nextW = turn === 'b', chk = inCheck(bd, nextW), any = hasAnyMove(nextW);
+  if (!any) {
+    over = true;
+    if (chk) return say(nextW ? '🤣' : '😭', nextW ? 'CHIẾU HẾT! Gà mờ hết đường chạy rồi nhé!' : 'CHIẾU HẾT?! Ăn gian, bàn phím nãy bị kẹt!');
+    return say('🤯', 'Hết nước đi rồi! Hòa nhé, không tính!');
+  }
+  if (chk) return say(nextW ? '😈' : '😱', nextW ? 'CHIẾU TƯỚNG! Chạy đi đâu cho thoát hả con trai!' : 'Ối giời! Dám chiếu Vua của trẫm à?!');
   say(turn === 'w' ? (cap ? '😡' : '🥱') : (cap ? '😎' : '😏'),
       turn === 'w' ? (cap ? 'Á à! Dám ăn quân của trẫm à?' : 'Nước đi đi vào lòng đất!')
                    : (cap ? 'Xin nhẹ! Cảm ơn món quà nhé!' : 'Xem nước đi của thiên tài 3000 Elo đây!'));
@@ -111,7 +145,7 @@ function bot() {
   for (let r1=0; r1<8; r1++) for (let c1=0; c1<8; c1++) if (isB(bd[r1][c1]))
     for (let r2=0; r2<8; r2++) for (let c2=0; c2<8; c2++) if (canMove(r1, c1, r2, c2))
       ms.push({r1, c1, r2, c2, s: Math.random()*5 + (bd[r2][c2] ? val[bd[r2][c2].toLowerCase()]*2 : 0)});
-  if (!ms.length) { over = true; return say('🤯', 'Hết nước đi! Hòa nhé!'); }
+  if (!ms.length) return;
   ms.sort((a, b) => b.s - a.s);
   move(ms[0].r1, ms[0].c1, ms[0].r2, ms[0].c2); turn = 'w'; draw();
 }
@@ -135,16 +169,19 @@ function flip() {
 
 function draw() {
   const el = document.getElementById('bd'); el.innerHTML = '';
-  for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
-    const d = document.createElement('div');
-    const isSel = sel && sel[0]===r && sel[1]===c;
-    const ok = sel && canMove(sel[0], sel[1], r, c);
-    d.className = `sq ${(r+c)%2?'d':'l'}${isSel?' sel':''}${lastM.includes(`${r},${c}`)?' last':''}${ok?(bd[r][c]?' cap':' dot'):''}`;
-    if (bd[r][c]) d.innerHTML = svgPiece(bd[r][c]);
-    d.onclick = () => clickSq(r, c); el.appendChild(d);
-  }
+  const wChk = inCheck(bd, true) ? findKing(bd, true) : null;
+const bChk = inCheck(bd, false) ? findKing(bd, false) : null;
+for (let r=0; r<8; r++) for (let c=0; c<8; c++) {
+const d = document.createElement('div');
+const isSel = sel && sel[0]===r && sel[1]===c;
+const ok = sel && canMove(sel[0], sel[1], r, c);
+const isChk = (wChk && wChk[0]===r && wChk[1]===c) || (bChk && bChk[0]===r && bChk[1]===c);
+d.className = sq ${(r+c)%2?'d':'l'}${isSel?' sel':''}${lastM.includes(${r},${c})?' last':''}${isChk?' check':''}${ok?(bd[r][c]?' cap':' dot'):''};
+if (bd[r][c]) d.innerHTML = svgPiece(bd[r][c]);
+d.onclick = () => clickSq(r, c); el.appendChild(d);
+}
 }
 init();
-</script>
+ </script>
 </body>
 </html>
